@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5b301">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="복덩이감상">
+<title>복덩이감상</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<style>
+:root{
+  --bg:#faf7f0; --surface:#ffffff; --surface2:#f1ead9; --text:#241d10; --muted:#8a7d63;
+  --border:#e7ddc8; --accent:#f5b301; --accent-text:#4a3500; --danger:#d64545;
+  --chip:#f6efdd; --shadow:0 2px 10px rgba(90,65,0,.10); --radius:14px;
+}
+html[data-theme="dark"]{
+  --bg:#161310; --surface:#221e18; --surface2:#2c271e; --text:#f3ecdc; --muted:#a99c80;
+  --border:#3a3325; --accent:#f5b301; --accent-text:#4a3500; --danger:#ff7b72;
+  --chip:#2c271e; --shadow:0 2px 10px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.45}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:76px}
+label{font-size:13px;color:var(--muted);display:block;margin:14px 0 6px;font-weight:600}
+header{position:sticky;top:0;z-index:30;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;border-bottom:1px solid var(--border)}
+.header-row{display:flex;align-items:center;gap:6px}
+.logo{font-size:21px;font-weight:800;letter-spacing:-.5px;margin-right:auto;display:flex;align-items:center;gap:7px}
+.logo img{width:30px;height:30px;border-radius:8px}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:18px;display:flex;align-items:center;justify-content:center}
+.icon-btn.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:7px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--border);font-size:14px;font-weight:600;color:var(--muted)}
+.tab.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.filters{display:flex;gap:6px;padding:8px 2px 2px}
+.filters select{flex:1;padding:8px 6px;font-size:13.5px;border-radius:10px;min-width:0}
+.search-wrap{padding:8px 2px 2px;display:none}
+.search-wrap.open{display:block}
+.person-banner{display:none;margin:10px 14px 0;padding:10px 12px;background:var(--chip);border:1px solid var(--border);border-radius:12px;font-size:14px;align-items:center;gap:8px}
+.person-banner.open{display:flex}
+.person-banner b{color:var(--accent-text);background:var(--accent);padding:2px 9px;border-radius:999px}
+.person-banner button{margin-left:auto;font-size:13px;color:var(--muted);text-decoration:underline}
+.count-line{padding:12px 16px 2px;color:var(--muted);font-size:13px}
+main{padding:8px 14px calc(env(safe-area-inset-bottom) + 96px);max-width:760px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.card{cursor:pointer}
+.poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--surface2);box-shadow:var(--shadow)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center}
+.placeholder .initial{font-size:34px;font-weight:800;opacity:.85}
+.placeholder .ptitle{font-size:12px;font-weight:600;opacity:.75;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.badge-platform{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.68);color:#fff;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-rewatch{position:absolute;top:6px;left:6px;background:var(--accent);color:var(--accent-text);font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.badge-rating{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#ffd94d;font-size:13px;font-weight:800}
+.card-title{margin-top:6px;font-size:13.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;cursor:pointer;box-shadow:var(--shadow)}
+.row .poster{width:58px;flex:0 0 58px;border-radius:8px}
+.row .badge-platform{display:none}
+.row-info{flex:1;min-width:0}
+.row-title{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{color:var(--muted);font-size:12.5px;margin-top:3px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.mini-chip{background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600}
+.mini-chip.rewatch{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:800}
+.row-rating{color:#e8a400;font-weight:800;font-size:13.5px;margin-top:4px}
+.empty{text-align:center;color:var(--muted);padding:64px 20px;font-size:15px}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:60px;height:60px;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:32px;font-weight:300;box-shadow:0 6px 18px rgba(180,130,0,.45);z-index:40;display:flex;align-items:center;justify-content:center;line-height:1}
+.view{display:none}
+.view.open{display:block}
+.back-row{display:flex;align-items:center;gap:8px;padding:6px 0 12px}
+.back-btn{font-size:15px;font-weight:700;padding:8px 4px}
+.back-row .spacer{margin-left:auto}
+.detail-poster{width:min(62vw,260px);margin:4px auto 16px;aspect-ratio:2/3;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.25);position:relative;background:var(--surface2)}
+.detail-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-title{font-size:24px;font-weight:800;text-align:center;letter-spacing:-.5px}
+.detail-sub{text-align:center;color:var(--muted);font-size:14px;margin-top:5px}
+.detail-rating{text-align:center;font-size:20px;font-weight:800;color:#e8a400;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.chip{background:var(--chip);border:1px solid var(--border);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.chip.rewatch{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:14px;box-shadow:var(--shadow)}
+.section h3{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.section p{margin:0;white-space:pre-wrap;word-break:break-word}
+.person-line{font-size:15px;margin:4px 0}
+.person-line .who{color:var(--muted);font-size:13px;font-weight:700;margin-right:6px}
+.person-link{font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px;padding:0}
+.history-item{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border);cursor:pointer}
+.history-item:first-of-type{border-top:none}
+.history-item .h-date{font-weight:700;font-size:14px}
+.history-item .h-meta{color:var(--muted);font-size:12.5px}
+.history-item .h-rating{margin-left:auto;color:#e8a400;font-weight:800}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;font-size:16px;font-weight:800;text-align:center;margin-top:12px}
+.btn-primary{background:var(--accent);color:var(--accent-text)}
+.btn-ghost{background:var(--surface);border:1px solid var(--border)}
+.btn-danger{background:var(--surface);border:1px solid var(--danger);color:var(--danger)}
+.btn:disabled{opacity:.5}
+.form-poster-row{display:flex;gap:14px;align-items:flex-start}
+.form-poster{width:104px;flex:0 0 104px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--surface2);position:relative;border:1px solid var(--border)}
+.form-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.form-poster-side{flex:1;min-width:0}
+.small-btn{display:inline-block;padding:9px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--border);font-size:13.5px;font-weight:700;margin-top:8px}
+.title-search-row{display:flex;gap:8px}
+.title-search-row input{flex:1}
+.title-search-row button{flex:0 0 auto;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--accent-text);font-weight:800;font-size:14.5px}
+.candidates{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.candidate{display:flex;gap:11px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px;cursor:pointer;text-align:left;width:100%}
+.candidate img{width:44px;height:66px;object-fit:cover;border-radius:7px;background:var(--surface2);flex:0 0 44px}
+.candidate .c-title{font-weight:700;font-size:14.5px}
+.candidate .c-desc{color:var(--muted);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.dup-warn{display:none;margin-top:14px;background:#fff4d6;border:1px solid #f0c94d;color:#6b4e00;border-radius:12px;padding:12px 14px;font-size:14px}
+html[data-theme="dark"] .dup-warn{background:#3a2f10;color:#ffd94d;border-color:#7a5f14}
+.dup-warn.open{display:block}
+.dup-warn label{display:flex;align-items:center;gap:9px;margin:10px 0 0;color:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.dup-warn input[type=checkbox]{width:22px;height:22px;accent-color:#f5b301;flex:0 0 auto}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rating-row{display:flex;align-items:center;gap:12px}
+.rating-row input[type=range]{flex:1;accent-color:#f5b301;padding:0;border:none;background:none}
+.rating-row input[type=number]{width:84px;flex:0 0 84px;text-align:center;font-weight:800}
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.stat-card .num{font-size:26px;font-weight:800}
+.stat-card .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+.bar-row{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:13.5px}
+.bar-row .bar-label{width:86px;flex:0 0 86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.bar-track{flex:1;height:15px;background:var(--surface2);border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:8px;min-width:3px}
+.bar-row .bar-num{width:38px;flex:0 0 38px;text-align:right;color:var(--muted);font-weight:700}
+.recent-item{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--border);cursor:pointer;align-items:center}
+.recent-item:first-of-type{border-top:none}
+.recent-item .r-title{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-item .r-meta{color:var(--muted);font-size:12px}
+.recent-item .r-rating{margin-left:auto;color:#e8a400;font-weight:800;flex:0 0 auto}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px;border-radius:9px;font-weight:700;font-size:14.5px;color:var(--muted)}
+.seg button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(env(safe-area-inset-bottom) + 96px);background:#2b2413;color:#ffe9a8;padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hint{color:var(--muted);font-size:12.5px;margin-top:6px}
+</style>
+</head>
+<body>
+<header id="appHeader">
+  <div class="header-row">
+    <div class="logo"><img src="icon.svg" alt="">복덩이감상</div>
+    <button class="icon-btn" id="btnSearch" aria-label="검색">🔍</button>
+    <button class="icon-btn" id="btnStats" aria-label="통계">📊</button>
+    <button class="icon-btn" id="btnView" aria-label="보기 전환">☰</button>
+    <button class="icon-btn" id="btnSettings" aria-label="설정">⚙️</button>
+  </div>
+  <div id="homeControls">
+    <div class="tabs" id="categoryTabs"></div>
+    <div class="search-wrap" id="searchWrap">
+      <input type="search" id="searchInput" placeholder="제목·감독·배우·줄거리·감상평 검색">
+    </div>
+    <div class="filters">
+      <select id="statusFilter" aria-label="시청상태"></select>
+      <select id="platformFilter" aria-label="플랫폼"></select>
+      <select id="sortSelect" aria-label="정렬"></select>
+    </div>
+  </div>
+</header>
+
+<div class="person-banner" id="personBanner">
+  <span>🎬</span><b id="personName"></b><span>작품 모아보기</span>
+  <button id="personClear">해제</button>
+</div>
+
+<main>
+  <section class="view open" id="view-home">
+    <div class="count-line" id="countLine"></div>
+    <div id="recordContainer"></div>
+  </section>
+
+  <section class="view" id="view-detail">
+    <div class="back-row">
+      <button class="back-btn" data-back>‹ 뒤로</button>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="detailDelete" aria-label="삭제">🗑️</button>
+    </div>
+    <div id="detailBody"></div>
+  </section>
+
+  <section class="view" id="view-form">
+    <div class="back-row">
+      <button class="back-btn" data-back>‹ 뒤로</button>
+      <strong id="formTitle" style="font-size:18px">작품 추가</strong>
+    </div>
+    <form id="recordForm" autocomplete="off">
+      <label for="fTitle">작품 제목</label>
+      <div class="title-search-row">
+        <input id="fTitle" type="text" placeholder="제목을 입력해줘" required>
+        <button type="button" id="btnWikiSearch">작품 검색</button>
+      </div>
+      <div class="hint">검색해서 후보를 고르면 포스터·감독·배우·줄거리가 자동으로 채워져.</div>
+      <div class="candidates" id="candidates"></div>
+
+      <div class="dup-warn" id="dupWarn">
+        <div id="dupWarnText"></div>
+        <label><input type="checkbox" id="fRewatch"> 중복관람으로 체크 (다시 본 기록으로 연결)</label>
+      </div>
+
+      <label>포스터</label>
+      <div class="form-poster-row">
+        <div class="form-poster" id="formPoster"></div>
+        <div class="form-poster-side">
+          <input id="fPosterUrl" type="url" placeholder="포스터 이미지 주소 (선택)">
+          <button type="button" class="small-btn" id="btnPosterFile">📷 사진첩에서 선택</button>
+          <input type="file" id="fPosterFile" accept="image/*" hidden>
+          <div class="hint">원하는 사진으로 직접 바꿀 수 있어.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div><label for="fCategory">카테고리</label><select id="fCategory"></select></div>
+        <div><label for="fPlatform">플랫폼</label><select id="fPlatform"></select></div>
+      </div>
+      <div class="two-col">
+        <div><label for="fStatus">시청상태</label><select id="fStatus"></select></div>
+        <div><label for="fGenre">장르</label><input id="fGenre" type="text" placeholder="예: 드라마, 스릴러"></div>
+      </div>
+      <label for="fDirector">감독</label>
+      <input id="fDirector" type="text" placeholder="감독 이름">
+      <label for="fCast">주요 배우 (쉼표로 구분)</label>
+      <input id="fCast" type="text" placeholder="예: 김명민, 박해수">
+      <div class="two-col">
+        <div><label for="fYear">개봉연도</label><input id="fYear" type="number" inputmode="numeric" placeholder="2026"></div>
+        <div><label for="fRuntime">러닝타임 (분)</label><input id="fRuntime" type="number" inputmode="numeric" placeholder="120"></div>
+      </div>
+      <div class="two-col">
+        <div><label for="fStart">관람 시작일</label><input id="fStart" type="date"></div>
+        <div><label for="fEnd">관람 종료일 (선택)</label><input id="fEnd" type="date"></div>
+      </div>
+      <label for="fRatingRange">별점</label>
+      <div class="rating-row">
+        <input type="range" id="fRatingRange" min="0" max="5" step="0.1" value="3">
+        <input type="number" id="fRatingNum" min="0" max="5" step="0.1" value="3.0">
+      </div>
+      <label for="fSynopsis">줄거리</label>
+      <textarea id="fSynopsis" placeholder="스포일러 없이 세 줄 정도"></textarea>
+      <label for="fReview">감상평</label>
+      <textarea id="fReview" placeholder="내 감상평 (선택)"></textarea>
+      <button type="submit" class="btn btn-primary" id="formSubmit">추가하기</button>
+    </form>
+  </section>
+
+  <section class="view" id="view-stats">
+    <div class="back-row">
+      <button class="back-btn" data-back>‹ 뒤로</button>
+      <strong style="font-size:18px">통계</strong>
+    </div>
+    <div id="statsBody"></div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="back-row">
+      <button class="back-btn" data-back>‹ 뒤로</button>
+      <strong style="font-size:18px">설정</strong>
+    </div>
+    <div class="section">
+      <h3>화면 모드</h3>
+      <div class="seg" id="themeSeg">
+        <button data-theme-val="system">시스템</button>
+        <button data-theme-val="light">라이트</button>
+        <button data-theme-val="dark">다크</button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>기록 백업·복원</h3>
+      <p style="color:var(--muted);font-size:13.5px">기록은 이 기기에 저장돼. 가끔 백업 파일을 받아두면 기기 바꿀 때도 그대로 옮길 수 있어.</p>
+      <button class="btn btn-primary" id="btnExport">백업 파일 내보내기</button>
+      <button class="btn btn-ghost" id="btnImport">백업 파일 불러오기</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <div class="section">
+      <h3>초기 데이터</h3>
+      <p style="color:var(--muted);font-size:13.5px">처음 들어 있던 124편 기록으로 되돌려. 지금 기록은 사라지니 먼저 백업해줘.</p>
+      <button class="btn btn-danger" id="btnReset">초기 데이터로 되돌리기</button>
+    </div>
+    <div class="section">
+      <h3>앱 정보</h3>
+      <p>복덩이감상 v1.0 🐷<br><span style="color:var(--muted);font-size:13px">홈 화면에 추가하면 앱처럼 쓸 수 있어.</span></p>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fabAdd" aria-label="작품 추가">+</button>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const CATEGORIES = ["영화","드라마","예능","애니메이션","책","만화"];
+const STATUSES = ["완료","시청중","중단","예정"];
+const PLATFORMS = ["넷플릭스","쿠팡플레이","디즈니+","티빙","웨이브","왓챠","Apple TV+","아마존 프라임","영화관","책","기타"];
+const SORTS = [["newest","최신순"],["oldest","오래된순"],["ratingDesc","별점 높은순"],["ratingAsc","별점 낮은순"]];
+const LS_RECORDS = "bokdeongi.records.v1";
+const LS_SETTINGS = "bokdeongi.settings.v1";
+
+let records = [];
+let settings = { theme:"system", view:"grid" };
+let filters = { category:"전체", status:"전체", platform:"전체", sort:"newest", query:"", person:"" };
+let currentView = "home";
+let detailId = null;
+let editingId = null;      // null = 신규
+let formPosterData = "";   // 업로드한 포스터 dataURL (있으면 URL보다 우선)
+let formWorkKey = "";      // 중복관람 원본 workKey (상세에서 진입 시)
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normTitle = t => String(t || "").toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+const uid = () => "rec-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const sortDate = r => r.watchEndDate || r.watchDate || r.watchStartDate || "";
+const isRewatchRec = r => (r.viewingCount >= 2) || !!r.isRewatch;
+const rewatchBadge = r => isRewatchRec(r) ? `<span class="badge-rewatch">${r.viewingCount >= 2 ? r.viewingCount : 2}회차</span>` : "";
+const rewatchChip = r => isRewatchRec(r) ? `<span class="mini-chip rewatch">${r.viewingCount >= 2 ? r.viewingCount : 2}회차</span>` : "";
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function normalizeRecord(r){
+  const out = Object.assign({}, r);
+  out.id = out.id || uid();
+  out.title = out.title || "제목 없음";
+  out.category = CATEGORIES.includes(out.category) ? out.category : "영화";
+  out.platform = out.platform || "기타";
+  out.status = STATUSES.includes(out.status) ? out.status : "완료";
+  out.rating = Math.min(5, Math.max(0, Number(out.rating) || 0));
+  out.cast = Array.isArray(out.cast) ? out.cast : (out.cast ? String(out.cast).split(",").map(s=>s.trim()).filter(Boolean) : []);
+  out.director = out.director || "";
+  out.genre = out.genre || "";
+  out.synopsis = out.synopsis || "";
+  out.review = out.review || "";
+  out.posterUrl = out.posterUrl || "";
+  out.viewingCount = Number(out.viewingCount) || 1;
+  out.isRewatch = !!out.isRewatch;
+  out.workKey = out.workKey || normTitle(out.title);
+  return out;
+}
+function saveRecords(){ try{ localStorage.setItem(LS_RECORDS, JSON.stringify(records)); }catch(e){ toast("저장 공간이 부족해. 백업 후 포스터를 줄여줘."); } }
+function saveSettings(){ localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }
+
+async function loadSeed(){
+  const res = await fetch("seed.json", { cache:"no-cache" });
+  if(!res.ok) throw new Error("seed load failed");
+  const data = await res.json();
+  const arr = Array.isArray(data) ? data : (data.records || []);
+  return arr.map(normalizeRecord);
+}
+async function initData(){
+  try{ settings = Object.assign(settings, JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}")); }catch(e){}
+  applyTheme();
+  const saved = localStorage.getItem(LS_RECORDS);
+  if(saved){
+    try{ records = JSON.parse(saved).map(normalizeRecord); }catch(e){ records = []; }
+  }
+  if(!saved || !records.length){
+    try{ records = await loadSeed(); saveRecords(); }
+    catch(e){ records = []; toast("초기 데이터를 불러오지 못했어."); }
+  }
+  renderAll();
+}
+
+/* ---------- 화면 전환 ---------- */
+function showView(name){
+  currentView = name;
+  ["home","detail","form","stats","settings"].forEach(v => $("view-" + v).classList.toggle("open", v === name));
+  $("homeControls").style.display = name === "home" ? "" : "none";
+  $("fabAdd").style.display = name === "home" ? "" : "none";
+  $("personBanner").classList.toggle("open", name === "home" && !!filters.person);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => { renderHome(); showView("home"); }));
+
+/* ---------- 메인 ---------- */
+function buildControls(){
+  $("categoryTabs").innerHTML = ["전체", ...CATEGORIES].map(c =>
+    `<button class="tab${filters.category===c?" active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  $("categoryTabs").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
+    filters.category = b.dataset.cat; buildControls(); renderHome();
+  }));
+  const fill = (el, items, val) => { el.innerHTML = items.map(i => `<option value="${esc(i)}"${i===val?" selected":""}>${esc(i)}</option>`).join(""); };
+  fill($("statusFilter"), ["전체", ...STATUSES], filters.status);
+  fill($("platformFilter"), ["전체", ...PLATFORMS], filters.platform);
+  $("sortSelect").innerHTML = SORTS.map(([v,l]) => `<option value="${v}"${v===filters.sort?" selected":""}>${l}</option>`).join("");
+  $("btnView").textContent = settings.view === "grid" ? "☰" : "▦";
+  fill($("fCategory"), CATEGORIES, $("fCategory").value || "영화");
+  fill($("fPlatform"), PLATFORMS, $("fPlatform").value || "넷플릭스");
+  fill($("fStatus"), STATUSES, $("fStatus").value || "완료");
+}
+function personMatch(r, person){
+  const p = person.trim(); if(!p) return true;
+  const directors = String(r.director || "").split(/[,·/]/).map(s=>s.trim());
+  return directors.includes(p) || r.cast.includes(p);
+}
+function filteredRecords(){
+  const q = filters.query.trim().toLowerCase();
+  let list = records.filter(r => {
+    if(filters.category !== "전체" && r.category !== filters.category) return false;
+    if(filters.status !== "전체" && r.status !== filters.status) return false;
+    if(filters.platform !== "전체" && r.platform !== filters.platform) return false;
+    if(filters.person && !personMatch(r, filters.person)) return false;
+    if(q){
+      const hay = [r.title, r.director, r.cast.join(" "), r.synopsis, r.review, r.genre].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const byDate = (a,b) => sortDate(a).localeCompare(sortDate(b));
+  if(filters.sort === "newest") list.sort((a,b) => byDate(b,a));
+  else if(filters.sort === "oldest") list.sort(byDate);
+  else if(filters.sort === "ratingDesc") list.sort((a,b) => b.rating - a.rating || byDate(b,a));
+  else if(filters.sort === "ratingAsc") list.sort((a,b) => a.rating - b.rating || byDate(b,a));
+  return list;
+}
+function placeholderHtml(r){
+  let h = 0; for(const ch of r.title) h = (h * 31 + ch.codePointAt(0)) % 360;
+  return `<div class="placeholder" style="background:linear-gradient(150deg,hsl(${h},55%,72%),hsl(${(h+50)%360},55%,52%));color:#fff">
+    <div class="initial">${esc(r.title.trim().charAt(0) || "?")}</div><div class="ptitle">${esc(r.title)}</div></div>`;
+}
+function posterHtml(r, withRating){
+  const img = r.posterUrl ? `<img src="${esc(r.posterUrl)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+  return `<div class="poster">${placeholderHtml(r)}${img}
+    <span class="badge-platform">${esc(r.platform)}</span>${rewatchBadge(r)}
+    ${withRating ? `<span class="badge-rating">★ ${r.rating.toFixed(1)}</span>` : ""}</div>`;
+}
+function dateLabel(r){
+  if(r.watchStartDate && r.watchEndDate && r.watchStartDate !== r.watchEndDate)
+    return r.watchStartDate.replace(/-/g,".") + " ~ " + r.watchEndDate.replace(/-/g,".");
+  const d = r.watchDate || r.watchStartDate || r.watchEndDate || "";
+  return d ? d.replace(/-/g,".") : "날짜 없음";
+}
+function renderHome(){
+  const list = filteredRecords();
+  $("countLine").textContent = list.length + "편" + (filters.person ? ` · ${filters.person}` : "");
+  const box = $("recordContainer");
+  if(!list.length){ box.innerHTML = `<div class="empty">아직 기록이 없어.<br>아래 + 버튼으로 첫 작품을 추가해줘 🍿</div>`; return; }
+  if(settings.view === "grid"){
+    box.innerHTML = `<div class="grid">` + list.map(r =>
+      `<div class="card" data-id="${esc(r.id)}">${posterHtml(r, true)}<div class="card-title">${esc(r.title)}</div></div>`).join("") + `</div>`;
+  }else{
+    box.innerHTML = `<div class="list">` + list.map(r =>
+      `<div class="row" data-id="${esc(r.id)}">${posterHtml(r, false)}
+        <div class="row-info">
+          <div class="row-title">${esc(r.title)}</div>
+          <div class="row-meta"><span class="mini-chip">${esc(r.platform)}</span><span class="mini-chip">${esc(r.category)}</span><span class="mini-chip">${esc(r.status)}</span>${rewatchChip(r)}<span>${esc(dateLabel(r))}</span></div>
+          <div class="row-rating">★ ${r.rating.toFixed(1)}</div>
+        </div></div>`).join("") + `</div>`;
+  }
+  box.querySelectorAll("[data-id]").forEach(el => el.addEventListener("click", () => openDetail(el.dataset.id)));
+}
+function renderAll(){ buildControls(); renderHome(); }
+
+/* ---------- 상세 ---------- */
+function personLinks(names){
+  return names.filter(Boolean).map(n => `<button class="person-link" data-person="${esc(n)}">${esc(n)}</button>`).join(", ");
+}
+function openDetail(id){
+  const r = records.find(x => x.id === id); if(!r) return;
+  detailId = id;
+  const directors = String(r.director || "").split(/[,·/]/).map(s=>s.trim()).filter(Boolean);
+  const history = records.filter(x => x.workKey === r.workKey)
+    .sort((a,b) => sortDate(a).localeCompare(sortDate(b)));
+  const meta = [r.releaseYear ? r.releaseYear + "년" : "", r.genre, r.runtimeMinutes ? r.runtimeMinutes + "분" : ""].filter(Boolean).join(" · ");
+  $("detailBody").innerHTML = `
+    <div class="detail-poster">${placeholderHtml(r)}${r.posterUrl ? `<img src="${esc(r.posterUrl)}" alt="" onerror="this.remove()">` : ""}${rewatchBadge(r)}</div>
+    <div class="detail-title">${esc(r.title)}</div>
+    ${meta ? `<div class="detail-sub">${esc(meta)}</div>` : ""}
+    <div class="detail-rating">★ ${r.rating.toFixed(1)}</div>
+    <div class="chips">
+      <span class="chip">${esc(r.platform)}</span><span class="chip">${esc(r.category)}</span>
+      <span class="chip">${esc(r.status)}</span><span class="chip">${esc(dateLabel(r))}</span>
+      ${isRewatchRec(r) ? `<span class="chip rewatch">🔁 ${r.viewingCount >= 2 ? r.viewingCount : 2}회차 관람</span>` : ""}
+    </div>
+    ${(directors.length || r.cast.length) ? `<div class="section">
+      ${directors.length ? `<div class="person-line"><span class="who">감독</span>${personLinks(directors)}</div>` : ""}
+      ${r.cast.length ? `<div class="person-line"><span class="who">출연</span>${personLinks(r.cast)}</div>` : ""}
+      <div class="hint">이름을 누르면 그 사람 작품만 모아볼 수 있어.</div></div>` : ""}
+    ${r.synopsis ? `<div class="section"><h3>줄거리</h3><p>${esc(r.synopsis)}</p></div>` : ""}
+    ${r.review ? `<div class="section"><h3>내 감상평</h3><p>${esc(r.review)}</p></div>` : ""}
+    ${history.length > 1 ? `<div class="section"><h3>관람 이력 (${history.length}회)</h3>` +
+      history.map(h => `<div class="history-item" data-hid="${esc(h.id)}">
+        <div><div class="h-date">${h.viewingCount}회차 · ${esc(dateLabel(h))}</div>
+        <div class="h-meta">${esc(h.platform)} · ${esc(h.status)}${h.id === r.id ? " · 지금 보는 기록" : ""}</div></div>
+        <div class="h-rating">★ ${h.rating.toFixed(1)}</div></div>`).join("") + `</div>` : ""}
+    <button class="btn btn-primary" id="detailRewatch">🔁 중복관람으로 기록</button>
+    <button class="btn btn-ghost" id="detailEdit">편집하기</button>`;
+  $("detailBody").querySelectorAll("[data-person]").forEach(b => b.addEventListener("click", () => {
+    filters.person = b.dataset.person; $("personName").textContent = filters.person;
+    renderHome(); showView("home");
+  }));
+  $("detailBody").querySelectorAll("[data-hid]").forEach(el => el.addEventListener("click", () => openDetail(el.dataset.hid)));
+  $("detailEdit").addEventListener("click", () => openForm(r, false));
+  $("detailRewatch").addEventListener("click", () => openForm(r, true));
+  showView("detail");
+}
+$("detailDelete").addEventListener("click", () => {
+  const r = records.find(x => x.id === detailId); if(!r) return;
+  if(!confirm(`'${r.title}' 기록을 삭제할까?`)) return;
+  records = records.filter(x => x.id !== detailId);
+  saveRecords(); renderHome(); showView("home"); toast("삭제했어.");
+});
+
+/* ---------- 추가/편집 폼 ---------- */
+function setFormPoster(url){
+  formPosterData = url && url.startsWith("data:") ? url : "";
+  if(!formPosterData) $("fPosterUrl").value = url || "";
+  const src = formPosterData || $("fPosterUrl").value.trim();
+  $("formPoster").innerHTML = src
+    ? `<img src="${esc(src)}" alt="" onerror="this.remove()">`
+    : `<div class="placeholder" style="background:var(--surface2);color:var(--muted)"><div class="initial">🎬</div><div class="ptitle">포스터 없음</div></div>`;
+}
+function openForm(source, asRewatch){
+  editingId = source && !asRewatch ? source.id : null;
+  formWorkKey = asRewatch && source ? source.workKey : "";
+  $("formTitle").textContent = asRewatch ? "중복관람 기록" : (editingId ? "기록 편집" : "작품 추가");
+  $("formSubmit").textContent = asRewatch ? "중복관람으로 추가하기" : (editingId ? "수정 저장하기" : "추가하기");
+  $("candidates").innerHTML = "";
+  const r = source || {};
+  $("fTitle").value = r.title || "";
+  buildControls();
+  $("fCategory").value = r.category || "영화";
+  $("fPlatform").value = PLATFORMS.includes(r.platform) ? r.platform : "넷플릭스";
+  $("fStatus").value = r.status || "완료";
+  $("fGenre").value = r.genre || "";
+  $("fDirector").value = r.director || "";
+  $("fCast").value = (r.cast || []).join(", ");
+  $("fYear").value = r.releaseYear || "";
+  $("fRuntime").value = r.runtimeMinutes || "";
+  $("fStart").value = asRewatch ? todayStr() : (r.watchStartDate || r.watchDate || todayStr());
+  $("fEnd").value = asRewatch ? "" : (r.watchEndDate && r.watchEndDate !== r.watchStartDate ? r.watchEndDate : "");
+  const rating = asRewatch ? 3 : (r.rating ?? 3);
+  $("fRatingRange").value = rating; $("fRatingNum").value = Number(rating).toFixed(1);
+  $("fSynopsis").value = r.synopsis || "";
+  $("fReview").value = asRewatch ? "" : (r.review || "");
+  setFormPoster(r.posterUrl || "");
+  $("fRewatch").checked = !!asRewatch;
+  updateDupWarn();
+  showView("form");
+}
+function duplicateMatches(){
+  const key = normTitle($("fTitle").value);
+  if(!key) return [];
+  return records.filter(r => normTitle(r.title) === key && r.id !== editingId);
+}
+function updateDupWarn(){
+  const matches = duplicateMatches();
+  const box = $("dupWarn");
+  if(!matches.length){ box.classList.remove("open"); return; }
+  const latest = [...matches].sort((a,b) => sortDate(b).localeCompare(sortDate(a)))[0];
+  const totalViews = Math.max(...matches.map(m => m.viewingCount || 1), matches.length);
+  $("dupWarnText").innerHTML = `⚠️ 이미 기록한 작품이야. 지금까지 <b>${totalViews}회</b> 관람했고, 최근 기록은 ${esc(dateLabel(latest))} · ★ ${latest.rating.toFixed(1)} (${esc(latest.platform)})이야.`;
+  box.classList.add("open");
+}
+$("fTitle").addEventListener("input", updateDupWarn);
+$("fRatingRange").addEventListener("input", e => $("fRatingNum").value = Number(e.target.value).toFixed(1));
+$("fRatingNum").addEventListener("input", e => {
+  const v = Math.min(5, Math.max(0, Number(e.target.value) || 0));
+  $("fRatingRange").value = v;
+});
+$("fPosterUrl").addEventListener("input", () => { formPosterData = ""; setFormPoster($("fPosterUrl").value.trim()); });
+$("btnPosterFile").addEventListener("click", () => $("fPosterFile").click());
+$("fPosterFile").addEventListener("change", e => {
+  const file = e.target.files[0]; if(!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const maxW = 480, scale = Math.min(1, maxW / img.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(img.src);
+    setFormPoster(canvas.toDataURL("image/jpeg", 0.82));
+    toast("포스터를 바꿨어.");
+  };
+  img.src = URL.createObjectURL(file);
+  e.target.value = "";
+});
+$("recordForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = $("fTitle").value.trim();
+  if(!title){ toast("제목을 입력해줘."); return; }
+  const start = $("fStart").value, end = $("fEnd").value;
+  const matches = duplicateMatches();
+  const asRewatch = $("fRewatch").checked && matches.length > 0;
+  const existing = editingId ? records.find(r => r.id === editingId) : null;
+  const rec = normalizeRecord({
+    id: editingId || uid(),
+    title,
+    category: $("fCategory").value,
+    platform: $("fPlatform").value,
+    status: $("fStatus").value,
+    genre: $("fGenre").value.trim(),
+    director: $("fDirector").value.trim(),
+    cast: $("fCast").value.split(",").map(s => s.trim()).filter(Boolean),
+    releaseYear: $("fYear").value ? Number($("fYear").value) : null,
+    runtimeMinutes: $("fRuntime").value ? Number($("fRuntime").value) : null,
+    watchStartDate: start || undefined,
+    watchEndDate: end || undefined,
+    watchDate: end || start || todayStr(),
+    rating: Math.min(5, Math.max(0, Number($("fRatingNum").value) || 0)),
+    synopsis: $("fSynopsis").value.trim(),
+    review: $("fReview").value.trim(),
+    posterUrl: formPosterData || $("fPosterUrl").value.trim(),
+    viewingCount: existing ? existing.viewingCount : 1,
+    isRewatch: existing ? existing.isRewatch : false,
+    workKey: existing ? existing.workKey : normTitle(title)
+  });
+  if(!existing && asRewatch){
+    rec.workKey = formWorkKey || matches[0].workKey;
+    rec.viewingCount = Math.max(...matches.map(m => m.viewingCount || 1), matches.length) + 1;
+    rec.isRewatch = true;
+  }else if(!existing && matches.length && !asRewatch){
+    rec.workKey = normTitle(title) + "#" + rec.id;   // 별도 작품으로 저장
+  }
+  if(existing) records = records.map(r => r.id === editingId ? rec : r);
+  else records.unshift(rec);
+  saveRecords(); renderHome();
+  toast(asRewatch ? `${rec.viewingCount}회차 관람으로 기록했어 🔁` : "기록했어 🍿");
+  openDetail(rec.id);
+});
+
+/* ---------- 위키백과 작품 검색 ---------- */
+function cleanWiki(s){
+  return String(s || "")
+    .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "").replace(/<ref[^>]*\/>/gi, "")
+    .replace(/<br\s*\/?>/gi, ", ").replace(/<[^>]+>/g, "")
+    .replace(/\{\{[^{}]*\}\}/g, "")
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .replace(/'''?/g, "").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").replace(/^,\s*|,\s*$/g, "").trim();
+}
+function infoboxRaw(wikitext, names){
+  for(const name of names){
+    const m = wikitext.match(new RegExp("\\|\\s*" + name + "\\s*=([^\\n]*(?:\\n(?![|}])(?!\\s*$)[^\\n]*)*)"));
+    if(m && m[1].trim()) return m[1].trim();
+  }
+  return "";
+}
+function infoboxField(wikitext, names){ return cleanWiki(infoboxRaw(wikitext, names)); }
+async function wikiSearch(){
+  const q = $("fTitle").value.trim();
+  if(!q){ toast("먼저 제목을 입력해줘."); return; }
+  const box = $("candidates");
+  box.innerHTML = `<div class="hint">검색 중…</div>`;
+  const params = new URLSearchParams({
+    action:"query", format:"json", origin:"*", generator:"search",
+    gsrsearch:q, gsrnamespace:"0", gsrlimit:"8",
+    prop:"pageimages|extracts", piprop:"thumbnail", pithumbsize:"400",
+    exintro:"1", explaintext:"1", exsentences:"3"
+  });
+  try{
+    const res = await fetch("https://ko.wikipedia.org/w/api.php?" + params);
+    const data = await res.json();
+    const pages = Object.values(data.query?.pages || {}).sort((a,b) => (a.index||0) - (b.index||0));
+    if(!pages.length){ box.innerHTML = `<div class="hint">후보를 찾지 못했어. 직접 입력해줘.</div>`; return; }
+    box.innerHTML = pages.map((p,i) => `
+      <button type="button" class="candidate" data-idx="${i}">
+        ${p.thumbnail ? `<img src="${esc(p.thumbnail.source)}" alt="">` : `<img alt="">`}
+        <span><span class="c-title">${esc(p.title)}</span>
+        <span class="c-desc">${esc((p.extract || "").slice(0, 110))}</span></span>
+      </button>`).join("");
+    box.querySelectorAll("[data-idx]").forEach(b => b.addEventListener("click", () => applyCandidate(pages[Number(b.dataset.idx)])));
+  }catch(e){
+    box.innerHTML = `<div class="hint">검색에 실패했어. 인터넷 연결을 확인하거나 직접 입력해줘.</div>`;
+  }
+}
+async function applyCandidate(page){
+  $("candidates").innerHTML = `<div class="hint">작품 정보를 채우는 중…</div>`;
+  if(page.thumbnail) setFormPoster(page.thumbnail.source.replace(/\/\d+px-/, "/600px-"));
+  if(page.extract){
+    const sentences = page.extract.replace(/\s+/g," ").split(/(?<=[.!?다])\s+/).slice(0,3).join(" ");
+    $("fSynopsis").value = sentences.slice(0, 320);
+  }
+  try{
+    const params = new URLSearchParams({
+      action:"query", format:"json", origin:"*", prop:"revisions",
+      rvprop:"content", rvslots:"main", pageids:String(page.pageid)
+    });
+    const res = await fetch("https://ko.wikipedia.org/w/api.php?" + params);
+    const data = await res.json();
+    const wt = Object.values(data.query?.pages || {})[0]?.revisions?.[0]?.slots?.main?.["*"] || "";
+    const director = infoboxField(wt, ["감독","연출"]);
+    const castRaw = infoboxField(wt, ["출연","주연","출연진"]);
+    const genre = infoboxField(wt, ["장르"]);
+    const dateRaw = infoboxRaw(wt, ["개봉일","공개일","방송 기간","방송기간","방영 기간","최초 방영일","개봉"]);
+    const runtimeRaw = infoboxField(wt, ["상영시간","상영 시간","러닝타임","방송 시간","시간"]);
+    if(director) $("fDirector").value = director.split(",").slice(0,2).join(", ");
+    if(castRaw) $("fCast").value = castRaw.split(",").map(s=>s.trim()).filter(s=>s && s.length<=12).slice(0,4).join(", ");
+    if(genre) $("fGenre").value = genre;
+    const year = (dateRaw.match(/(19|20)\d{2}/) || (page.extract||"").match(/(19|20)\d{2}/) || [])[0];
+    if(year) $("fYear").value = year;
+    const runtime = runtimeRaw.match(/(\d{2,3})\s*분/);
+    if(runtime) $("fRuntime").value = runtime[1];
+    if(!page.thumbnail){
+      const imgName = cleanWiki(infoboxRaw(wt, ["그림","포스터","이미지"])).replace(/^파일:/, "");
+      if(imgName && /\.(jpe?g|png|webp)$/i.test(imgName)){
+        const ip = new URLSearchParams({ action:"query", format:"json", origin:"*",
+          prop:"imageinfo", iiprop:"url", iiurlwidth:"600", titles:"파일:" + imgName });
+        const ires = await fetch("https://ko.wikipedia.org/w/api.php?" + ip);
+        const idata = await ires.json();
+        const info = Object.values(idata.query?.pages || {})[0]?.imageinfo?.[0];
+        if(info) setFormPoster(info.thumburl || info.url);
+      }
+    }
+    if(/드라마|시리즈|방송/.test(wt.slice(0, 600))) $("fCategory").value = "드라마";
+  }catch(e){ /* infobox 실패 시 기본 정보만 사용 */ }
+  $("candidates").innerHTML = "";
+  updateDupWarn();
+  toast("자동으로 채웠어. 틀린 부분은 직접 고쳐줘.");
+}
+$("btnWikiSearch").addEventListener("click", wikiSearch);
+
+/* ---------- 통계 ---------- */
+function barSection(title, entries){
+  if(!entries.length) return "";
+  const max = Math.max(...entries.map(e => e[1]));
+  return `<div class="section"><h3>${esc(title)}</h3>` + entries.map(([label, n]) =>
+    `<div class="bar-row"><span class="bar-label">${esc(label)}</span>
+     <span class="bar-track"><span class="bar-fill" style="width:${Math.round(n/max*100)}%"></span></span>
+     <span class="bar-num">${n}</span></div>`).join("") + `</div>`;
+}
+function countBy(fn){
+  const map = new Map();
+  records.forEach(r => { const ks = fn(r); (Array.isArray(ks) ? ks : [ks]).forEach(k => { if(k) map.set(k, (map.get(k)||0)+1); }); });
+  return [...map.entries()].sort((a,b) => b[1]-a[1]);
+}
+function renderStats(){
+  const works = new Set(records.map(r => r.workKey)).size;
+  const totalViews = records.length;
+  const ym = todayStr().slice(0,7);
+  const thisMonth = records.filter(r => sortDate(r).startsWith(ym)).length;
+  const avg = totalViews ? records.reduce((s,r) => s + r.rating, 0) / totalViews : 0;
+  const best = totalViews ? Math.max(...records.map(r => r.rating)) : 0;
+  const monthly = countBy(r => sortDate(r).slice(0,7)).sort((a,b) => a[0].localeCompare(b[0])).slice(-12);
+  const recent = [...records].sort((a,b) => sortDate(b).localeCompare(sortDate(a))).slice(0,10);
+  $("statsBody").innerHTML = `
+    <div class="stat-cards">
+      <div class="stat-card"><div class="num">${works}</div><div class="lbl">작품 수</div></div>
+      <div class="stat-card"><div class="num">${totalViews}</div><div class="lbl">총 관람 횟수</div></div>
+      <div class="stat-card"><div class="num">${thisMonth}</div><div class="lbl">이번 달 관람</div></div>
+      <div class="stat-card"><div class="num">★ ${avg.toFixed(1)}</div><div class="lbl">평균 평점 (최고 ★ ${best.toFixed(1)})</div></div>
+    </div>
+    ${barSection("플랫폼별", countBy(r => r.platform))}
+    ${barSection("카테고리별", countBy(r => r.category))}
+    ${barSection("장르별", countBy(r => String(r.genre||"").split(",").map(s=>s.trim())).slice(0,8))}
+    ${barSection("개봉연도별", countBy(r => r.releaseYear ? String(r.releaseYear) : "").sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10))}
+    ${barSection("월별 관람 추세", monthly)}
+    <div class="section"><h3>최근 기록</h3>` +
+      recent.map(r => `<div class="recent-item" data-rid="${esc(r.id)}">
+        <div style="min-width:0"><div class="r-title">${esc(r.title)}${isRewatchRec(r) ? " 🔁" : ""}</div>
+        <div class="r-meta">${esc(r.category)} · ${esc(r.platform)} · ${esc(dateLabel(r))}</div></div>
+        <div class="r-rating">★ ${r.rating.toFixed(1)}</div></div>`).join("") +
+    `</div>`;
+  $("statsBody").querySelectorAll("[data-rid]").forEach(el => el.addEventListener("click", () => openDetail(el.dataset.rid)));
+}
+
+/* ---------- 설정 ---------- */
+function applyTheme(){
+  const dark = settings.theme === "dark" ||
+    (settings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelectorAll("#themeSeg button").forEach(b => b.classList.toggle("active", b.dataset.themeVal === settings.theme));
+}
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+document.querySelectorAll("#themeSeg button").forEach(b => b.addEventListener("click", () => {
+  settings.theme = b.dataset.themeVal; saveSettings(); applyTheme();
+}));
+$("btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ app:"복덩이감상", exportedAt:new Date().toISOString(), records }, null, 2)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "복덩이감상-백업-" + todayStr() + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast("백업 파일을 내보냈어.");
+});
+$("btnImport").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", e => {
+  const file = e.target.files[0]; if(!file) return;
+  file.text().then(text => {
+    const data = JSON.parse(text);
+    const arr = Array.isArray(data) ? data : data.records;
+    if(!Array.isArray(arr) || !arr.length) throw new Error("bad backup");
+    if(!confirm(`백업 기록 ${arr.length}편으로 지금 기록을 교체할까?`)) return;
+    records = arr.map(normalizeRecord);
+    saveRecords(); renderHome(); toast("백업을 불러왔어.");
+  }).catch(() => toast("백업 파일을 읽지 못했어."));
+  e.target.value = "";
+});
+$("btnReset").addEventListener("click", async () => {
+  if(!confirm("초기 124편 기록으로 되돌릴까? 지금 기록은 사라져.")) return;
+  try{ records = await loadSeed(); saveRecords(); renderHome(); toast("초기 데이터로 되돌렸어."); }
+  catch(e){ toast("초기 데이터를 불러오지 못했어."); }
+});
+
+/* ---------- 헤더 버튼 ---------- */
+$("btnSearch").addEventListener("click", () => {
+  if(currentView !== "home") showView("home");
+  const wrap = $("searchWrap");
+  wrap.classList.toggle("open");
+  $("btnSearch").classList.toggle("active", wrap.classList.contains("open"));
+  if(wrap.classList.contains("open")) $("searchInput").focus();
+  else { filters.query = ""; $("searchInput").value = ""; renderHome(); }
+});
+$("searchInput").addEventListener("input", e => { filters.query = e.target.value; renderHome(); });
+$("statusFilter").addEventListener("change", e => { filters.status = e.target.value; renderHome(); });
+$("platformFilter").addEventListener("change", e => { filters.platform = e.target.value; renderHome(); });
+$("sortSelect").addEventListener("change", e => { filters.sort = e.target.value; renderHome(); });
+$("btnView").addEventListener("click", () => {
+  settings.view = settings.view === "grid" ? "list" : "grid";
+  saveSettings(); buildControls(); renderHome();
+});
+$("btnStats").addEventListener("click", () => { renderStats(); showView("stats"); });
+$("btnSettings").addEventListener("click", () => { applyTheme(); showView("settings"); });
+$("fabAdd").addEventListener("click", () => openForm(null, false));
+$("personClear").addEventListener("click", () => { filters.person = ""; renderHome(); showView("home"); });
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+initData();
+</script>
+</body>
+</html>
