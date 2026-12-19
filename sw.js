@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "bokdeongi-v2";
+const CACHE = "bokdeongi-v3";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./seed.json"];
 
 self.addEventListener("install", event => {
@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   // 앱 파일은 네트워크 우선(수정 즉시 반영), 실패하면 캐시 사용
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, {cache: "no-cache"})
       .then(response => {
         const copy = response.clone();
         caches.open(CACHE).then(cache => cache.put(event.request, copy));
