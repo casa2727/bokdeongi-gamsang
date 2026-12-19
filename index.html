@@ -211,6 +211,7 @@ html[data-theme="dark"] .dup-warn{background:#3a2f10;color:#ffd94d;border-color:
         <div class="form-poster" id="formPoster"></div>
         <div class="form-poster-side">
           <input id="fPosterUrl" type="url" placeholder="포스터 이미지 주소 (선택)">
+          <button type="button" class="small-btn" id="btnPosterSearch">🔍 포스터 이미지 검색</button>
           <button type="button" class="small-btn" id="btnPosterFile">📷 사진첩에서 선택</button>
           <input type="file" id="fPosterFile" accept="image/*" hidden>
           <div class="hint">원하는 사진으로 직접 바꿀 수 있어.</div>
@@ -565,6 +566,12 @@ $("fRatingNum").addEventListener("input", e => {
   $("fRatingRange").value = v;
 });
 $("fPosterUrl").addEventListener("input", () => { formPosterData = ""; setFormPoster($("fPosterUrl").value.trim()); });
+$("btnPosterSearch").addEventListener("click", () => {
+  const t = $("fTitle").value.trim();
+  if(!t){ toast("먼저 작품 제목을 입력해줘."); return; }
+  window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(t + " 포스터"), "_blank");
+  toast("마음에 드는 포스터를 길게 눌러 사진에 저장한 뒤, 사진첩에서 선택해줘.");
+});
 $("btnPosterFile").addEventListener("click", () => $("fPosterFile").click());
 $("fPosterFile").addEventListener("change", e => {
   const file = e.target.files[0]; if(!file) return;
