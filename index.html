@@ -650,21 +650,52 @@ async function wikiSearch(){
   const params = new URLSearchParams({
     action:"query", format:"json", origin:"*", generator:"search",
     gsrsearch:q, gsrnamespace:"0", gsrlimit:"8",
-    prop:"pageimages|extracts", piprop:"thumbnail", pithumbsize:"400",
+    prop:"pageimages|extracts|langlinks", piprop:"thumbnail", pithumbsize:"400", lllimit:"max",
     exintro:"1", explaintext:"1", exsentences:"3"
   });
   try{
     const res = await fetch("https://ko.wikipedia.org/w/api.php?" + params);
     const data = await res.json();
     const pages = Object.values(data.query?.pages || {}).sort((a,b) => (a.index||0) - (b.index||0));
-    if(!pages.length){ box.innerHTML = `<div class="hint">후보를 찾지 못했어. 직접 입력해줘.</div>`; return; }
+    // 한국어 위키에 포스터가 없으면 영어 위키 문서의 포스터를 가져온다
+    const needEn = pages.filter(p => !p.thumbnail && (p.langlinks||[]).some(l => l.lang === "en"));
+    if(needEn.length){
+      try{
+        const enTitles = needEn.map(p => p.langlinks.find(l => l.lang === "en")["*"]);
+        const ep = new URLSearchParams({ action:"query", format:"json", origin:"*",
+          titles:enTitles.join("|"), prop:"pageimages", piprop:"thumbnail", pithumbsize:"400" });
+        const edata = await (await fetch("https://en.wikipedia.org/w/api.php?" + ep)).json();
+        const byTitle = {};
+        Object.values(edata.query?.pages || {}).forEach(p => { if(p.thumbnail) byTitle[p.title] = p.thumbnail; });
+        needEn.forEach(p => {
+          const en = p.langlinks.find(l => l.lang === "en")["*"];
+          if(byTitle[en]) p.thumbnail = byTitle[en];
+        });
+      }catch(e){ /* 영어 위키 실패 시 무시 */ }
+    }
+    // 드라마는 TVMaze에서도 후보를 찾는다 (포스터 포함)
+    let tvShows = [];
+    try{
+      const tv = await (await fetch("https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(q))).json();
+      tvShows = tv.slice(0,3).map(x => x.show).filter(sh => sh.image && sh.image.medium);
+    }catch(e){ /* TVMaze 실패 시 무시 */ }
+    if(!pages.length && !tvShows.length){ box.innerHTML = `<div class="hint">후보를 찾지 못했어. 직접 입력해줘.</div>`; return; }
     box.innerHTML = pages.map((p,i) => `
       <button type="button" class="candidate" data-idx="${i}">
         ${p.thumbnail ? `<img src="${esc(p.thumbnail.source)}" alt="">` : `<img alt="">`}
         <span><span class="c-title">${esc(p.title)}</span>
         <span class="c-desc">${esc((p.extract || "").slice(0, 110))}</span></span>
       </button>`).join("");
+    if(tvShows.length){
+      box.innerHTML += tvShows.map((sh,i) => `
+      <button type="button" class="candidate" data-tv="${i}">
+        <img src="${esc(sh.image.medium)}" alt="">
+        <span><span class="c-title">${esc(sh.name)} <span class="mini-chip">드라마</span></span>
+        <span class="c-desc">${esc([sh.premiered ? sh.premiered.slice(0,4) + "년" : "", (sh.genres||[]).join(", ")].filter(Boolean).join(" · "))}</span></span>
+      </button>`).join("");
+    }
     box.querySelectorAll("[data-idx]").forEach(b => b.addEventListener("click", () => applyCandidate(pages[Number(b.dataset.idx)])));
+    box.querySelectorAll("[data-tv]").forEach(b => b.addEventListener("click", () => applyTvCandidate(tvShows[Number(b.dataset.tv)])));
   }catch(e){
     box.innerHTML = `<div class="hint">검색에 실패했어. 인터넷 연결을 확인하거나 직접 입력해줘.</div>`;
   }
@@ -712,6 +743,17 @@ async function applyCandidate(page){
   $("candidates").innerHTML = "";
   updateDupWarn();
   toast("자동으로 채웠어. 틀린 부분은 직접 고쳐줘.");
+}
+function applyTvCandidate(sh){
+  if(sh.image) setFormPoster(sh.image.original || sh.image.medium);
+  $("fCategory").value = "드라마";
+  if(sh.premiered) $("fYear").value = sh.premiered.slice(0,4);
+  if(sh.genres && sh.genres.length) $("fGenre").value = sh.genres.join(", ");
+  if(sh.summary && !$("fSynopsis").value)
+    $("fSynopsis").value = sh.summary.replace(/<[^>]+>/g, "").slice(0, 320);
+  $("candidates").innerHTML = "";
+  updateDupWarn();
+  toast("포스터를 채웠어. 감독·배우는 직접 입력해줘.");
 }
 $("btnWikiSearch").addEventListener("click", wikiSearch);
 
