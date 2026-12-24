@@ -354,6 +354,35 @@ async function loadSeed(){
   const arr = Array.isArray(data) ? data : (data.records || []);
   return arr.map(normalizeRecord);
 }
+function applyMigrations(){
+  // 일회성 추가 기록: 듄-파트 3 (2026-12-22 영화관 관람, 3.8점)
+  const KEY = "bokdeongi.migration.dune3-20261222";
+  if(localStorage.getItem(KEY)) return;
+  const exists = records.some(r => normTitle(r.title).includes("듄") && (r.watchDate === "2026-12-22" || r.watchStartDate === "2026-12-22"));
+  if(!exists && records.length){
+    records.unshift(normalizeRecord({
+      id: "rec-dune3-20261222",
+      title: "듄-파트 3",
+      platform: "영화관",
+      status: "완료",
+      rating: 3.8,
+      watchDate: "2026-12-22",
+      category: "영화",
+      viewingCount: 1,
+      isRewatch: false,
+      review: "파트 2에 비해 좀 실망스러웠다.",
+      synopsis: "황제가 된 지 19년이 지난 폴 아트레이데스는 절대 권력의 무게와 예지의 환영에 시달리며 고립돼 간다. 한편 그를 떠난 챠니는 프레멘 저항을 이끌고, 폴의 통치를 무너뜨리려는 음모가 사막에서 조용히 움직이기 시작한다.",
+      posterUrl: "https://upload.wikimedia.org/wikipedia/en/7/7b/Dune_Part_Three_poster.jpg",
+      director: "드니 빌뇌브",
+      cast: ["티모시 샬라메", "젠데이아", "제이슨 모모아", "플로렌스 퓨"],
+      genre: "SF, 서사극",
+      releaseYear: 2026,
+      runtimeMinutes: 150
+    }));
+    saveRecords();
+  }
+  localStorage.setItem(KEY, "1");
+}
 async function initData(){
   try{ settings = Object.assign(settings, JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}")); }catch(e){}
   applyTheme();
@@ -365,6 +394,7 @@ async function initData(){
     try{ records = await loadSeed(); saveRecords(); }
     catch(e){ records = []; toast("초기 데이터를 불러오지 못했어."); }
   }
+  applyMigrations();
   renderAll();
 }
 
